@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "VibeLink",
   description: "VibeLink Social App",
-  manifest: "/manifest.json",
+ 
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
