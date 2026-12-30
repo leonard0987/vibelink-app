@@ -43,10 +43,18 @@ export default function AuthPage() {
           password,
         });
         if (error) throw error;
-        window.location.href = "/home"; // Badilisha kwenda ukurasa wako mkuu baada ya kuingia
+        window.location.href = "/home"; // Hakikisha hii ni njia sahihi ya ukurasa wako mkuu
       }
     } catch (err: any) {
-      setMessage(err.message || "Kuna tatizo limetokea.");
+      if (err.message?.includes("already registered")) {
+        setMessage(
+          lang === "sw"
+            ? "Email hii tayari imeshasajiliwa. Bonyeza 'Tayari una akaunti? Ingia' hapo chini."
+            : "This email is already registered. Click 'Already have an account? Login' below."
+        );
+      } else {
+        setMessage(err.message || "Kuna tatizo limetokea.");
+      }
     } finally {
       setLoading(false);
     }
@@ -87,19 +95,21 @@ export default function AuthPage() {
 
         {/* Fomu ya Kuingia / Kujisajili */}
         <form onSubmit={handleAuth} className="space-y-4">
-          {/* Kisanduku cha Username peke yake */}
-          <div>
-            <input
-              type="text"
-              placeholder="Username"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              required={isSignUp}
-              className="w-full bg-[#1e293b]/50 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-[#10b981]"
-            />
-          </div>
+          {/* Kisanduku cha Username (inaonekana wakati wa kujisajili tu) */}
+          {isSignUp && (
+            <div>
+              <input
+                type="text"
+                placeholder="Username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                required
+                className="w-full bg-[#1e293b]/50 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-[#10b981]"
+              />
+            </div>
+          )}
 
-          {/* Kisanduku cha Email peke yake */}
+          {/* Kisanduku cha Email */}
           <div>
             <input
               type="email"
@@ -111,7 +121,7 @@ export default function AuthPage() {
             />
           </div>
 
-          {/* Kisanduku cha Password peke yake */}
+          {/* Kisanduku cha Password */}
           <div>
             <input
               type="password"
