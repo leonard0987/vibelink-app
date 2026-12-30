@@ -11,7 +11,6 @@ const supabase = createClient(
 export default function VibeLinkApp() {
   const [user, setUser] = useState<any>(null);
   const [loadingSession, setLoadingSession] = useState(true);
-
   const [isSignUp, setIsSignUp] = useState(false);
   const [lang, setLang] = useState<"sw" | "en">("sw");
   const [username, setUsername] = useState("");
@@ -28,26 +27,18 @@ export default function VibeLinkApp() {
   const [showUploadModal, setShowUploadModal] = useState(false);
 
   useEffect(() => {
-    const checkUser = async () => {
-      const { data } = await supabase.auth.getSession();
+    supabase.auth.getSession().then(({ data }) => {
       setUser(data.session?.user ?? null);
       setLoadingSession(false);
-    };
-    checkUser();
-
+    });
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
     });
-
-    return () => {
-      listener.subscription.unsubscribe();
-    };
+    return () => listener.subscription.unsubscribe();
   }, []);
 
   useEffect(() => {
-    if (user) {
-      fetchPosts();
-    }
+    if (user) fetchPosts();
   }, [user]);
 
   const fetchPosts = async () => {
@@ -55,24 +46,19 @@ export default function VibeLinkApp() {
       .from("posts")
       .select("*")
       .order("created_at", { ascending: false });
-    if (!error && data) {
-      setPosts(data);
-    }
+    if (!error && data) setPosts(data);
   };
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthLoading(true);
     setMessage("");
-
     try {
       if (isSignUp) {
         const { error } = await supabase.auth.signUp({
           email,
           password,
-          options: {
-            data: { username },
-          },
+          options: { data: { username } },
         });
         if (error) throw error;
         setMessage(
@@ -81,10 +67,7 @@ export default function VibeLinkApp() {
             : "Account created! Check your email to verify."
         );
       } else {
-        const { error } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
       }
     } catch (err: any) {
@@ -106,7 +89,6 @@ export default function VibeLinkApp() {
     e.preventDefault();
     if (!newCaption && !mediaFile) return;
     setUploading(true);
-
     try {
       let mediaUrl = "";
       let mediaType = "image";
@@ -115,16 +97,11 @@ export default function VibeLinkApp() {
         const fileExt = mediaFile.name.split(".").pop();
         const fileName = `${Date.now()}.${fileExt}`;
         mediaType = mediaFile.type.startsWith("video") ? "video" : "image";
-
         const { error: uploadError } = await supabase.storage
           .from("media")
           .upload(fileName, mediaFile);
-
         if (uploadError) throw uploadError;
-
-        const { data: urlData } = supabase.storage
-          .from("media")
-          .getPublicUrl(fileName);
+        const { data: urlData } = supabase.storage.from("media").getPublicUrl(fileName);
         mediaUrl = urlData.publicUrl;
       }
 
@@ -140,7 +117,6 @@ export default function VibeLinkApp() {
           likes: 0,
         },
       ]);
-
       if (insertError) throw insertError;
 
       setNewCaption("");
@@ -153,6 +129,7 @@ export default function VibeLinkApp() {
       setUploading(false);
     }
   };
+
   if (loadingSession) {
     return (
       <div className="min-h-screen bg-[#0b1120] flex items-center justify-center text-[#10b981] font-bold">
@@ -169,7 +146,7 @@ export default function VibeLinkApp() {
             <button
               type="button"
               onClick={() => setLang(lang === "sw" ? "en" : "sw")}
-              className="flex items-center gap-2 bg-slate-800/80 hover:bg-slate-700 text-xs px-3 py-1.5 rounded-full border border-slate-700 transition"
+              className="flex items-center gap-2 bg-slate-800/80 hover:bg-slate-700 text-xs px-3 py-1.5 rounded-full border border-slate-700"
             >
               <span>🌐</span>
               <span>{lang === "sw" ? "English" : "Kiswahili"}</span>
@@ -180,17 +157,10 @@ export default function VibeLinkApp() {
             <h1 className="text-3xl font-bold text-[#10b981] mb-2">VibeLink</h1>
             <p className="text-slate-300 text-sm">
               {isSignUp
-                ? lang === "sw"
-                  ? "Fungua akaunti mpya"
-                  : "Create a new account"
-                : lang === "sw"
-                ? "Ingia kwenye akaunti yako"
-                : "Sign in to your account"}
+                ? lang === "sw" ? "Fungua akaunti mpya" : "Create a new account"
+                : lang === "sw" ? "Ingia kwenye akaunti yako" : "Sign in to your account"}
             </p>
-            <p className="text-amber-400 text-xs mt-1 flex items-center justify-center gap-1">
-              <span>🔒</span>
-              <span>Protected Account (Email Verification)</span>
-            </p>
+            <p className="text-amber-400 text-xs mt-1">🔒 Protected Account (Email Verification)</p>
           </div>
 
           <form onSubmit={handleAuth} className="space-y-4">
@@ -204,7 +174,6 @@ export default function VibeLinkApp() {
                 className="w-full bg-[#1e293b]/50 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-[#10b981]"
               />
             )}
-
             <input
               type="email"
               placeholder="Email"
@@ -213,7 +182,6 @@ export default function VibeLinkApp() {
               required
               className="w-full bg-[#1e293b]/50 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-[#10b981]"
             />
-
             <input
               type="password"
               placeholder="Password"
@@ -222,29 +190,21 @@ export default function VibeLinkApp() {
               required
               className="w-full bg-[#1e293b]/50 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-[#10b981]"
             />
-
             {message && (
               <p className="text-xs text-center text-emerald-400 bg-emerald-950/50 p-2 rounded-lg">
                 {message}
               </p>
             )}
-
             <button
               type="submit"
               disabled={authLoading}
-              className="w-full bg-[#10b981] hover:bg-[#059669] text-slate-950 font-semibold py-3 rounded-xl transition disabled:opacity-50"
+              className="w-full bg-[#10b981] hover:bg-[#059669] text-slate-950 font-semibold py-3 rounded-xl disabled:opacity-50"
             >
               {authLoading
-                ? lang === "sw"
-                  ? "Inasubiri..."
-                  : "Loading..."
+                ? lang === "sw" ? "Inasubiri..." : "Loading..."
                 : isSignUp
-                ? lang === "sw"
-                  ? "Jisajili (Sign Up)"
-                  : "Sign Up"
-                : lang === "sw"
-                ? "Ingia (Login)"
-                : "Login"}
+                ? lang === "sw" ? "Jisajili (Sign Up)" : "Sign Up"
+                : lang === "sw" ? "Ingia (Login)" : "Login"}
             </button>
           </form>
 
@@ -258,12 +218,8 @@ export default function VibeLinkApp() {
               className="text-sm text-[#10b981] hover:underline font-medium"
             >
               {isSignUp
-                ? lang === "sw"
-                  ? "Tayari una akaunti? Ingia"
-                  : "Already have an account? Login"
-                : lang === "sw"
-                ? "Huna akaunti? Jisajili"
-                : "Don't have an account? Sign Up"}
+                ? lang === "sw" ? "Tayari una akaunti? Ingia" : "Already have an account? Login"
+                : lang === "sw" ? "Huna akaunti? Jisajili" : "Don't have an account? Sign Up"}
             </button>
           </div>
         </div>
@@ -302,22 +258,13 @@ export default function VibeLinkApp() {
               </p>
             ) : (
               posts.map((post) => (
-                <div
-                  key={post.id}
-                  className="bg-[#0f172a] border border-slate-800 rounded-2xl overflow-hidden"
-                >
-                  <div className="p-3 text-sm font-semibold text-[#10b981]">
-                    @{post.username}
-                  </div>
+                <div key={post.id} className="bg-[#0f172a] border border-slate-800 rounded-2xl overflow-hidden">
+                  <div className="p-3 text-sm font-semibold text-[#10b981]">@{post.username}</div>
                   {post.media_url && (
                     <div className="bg-black">
                       {post.media_type === "video" ? (
-                        <video
-                          src={post.media_url}
-                          controls
-                          className="w-full max-h-96 object-contain"
-                        />
-                      ) : (
+                        <video src={post.media_url} controls className="w-full max-h-96 object-contain" />
+                                            ) : (
                         <img
                           src={post.media_url}
                           alt="Post"
@@ -411,27 +358,6 @@ export default function VibeLinkApp() {
           <span>🎬</span>
           <span>Vibe</span>
         </button>
-             <nav className="fixed bottom-0 inset-x-0 z-20 bg-[#0f172a] border-t border-slate-800 flex justify-around py-2.5">
-        <button
-          type="button"
-          onClick={() => setActiveTab("home")}
-          className={`flex flex-col items-center text-xs ${
-            activeTab === "home" ? "text-[#10b981] font-bold" : "text-slate-400"
-          }`}
-        >
-          <span>🏠</span>
-          <span>Home</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab("vibe")}
-          className={`flex flex-col items-center text-xs ${
-            activeTab === "vibe" ? "text-[#10b981] font-bold" : "text-slate-400"
-          }`}
-        >
-          <span>🎬</span>
-          <span>Vibe</span>
-        </button>
         <button
           type="button"
           onClick={() => setActiveTab("chats")}
@@ -446,3 +372,4 @@ export default function VibeLinkApp() {
     </div>
   );
 }
+
