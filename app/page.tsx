@@ -411,9 +411,7 @@ export default function VibeLinkApp() {
           <span>🎬</span>
           <span>Vibe</span>
         </button>
-        <button
-          type="button"
-      <nav className="fixed bottom-0 inset-x-0 z-20 bg-[#0f172a] border-t border-slate-800 flex justify-around py-2.5">
+             <nav className="fixed bottom-0 inset-x-0 z-20 bg-[#0f172a] border-t border-slate-800 flex justify-around py-2.5">
         <button
           type="button"
           onClick={() => setActiveTab("home")}
