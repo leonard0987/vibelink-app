@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 
 export const isVideoPost = (p: any) =>
   p.media_type === "video" ||
@@ -14,11 +14,13 @@ export function AutoPlayImageCard({
   renderTpl,
   handleLike,
   setSharePost,
+  setCommentPost,
   currentUser,
   handleDelete,
 }: any) {
   const cardRef = useRef<HTMLDivElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [followed, setFollowed] = useState(false);
 
   useEffect(() => {
     const el = cardRef.current;
@@ -47,49 +49,93 @@ export function AutoPlayImageCard({
   }, [muted]);
 
   return (
-    <div ref={cardRef} className="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
-      <div className="p-3 flex justify-between items-center gap-2">
-        <span className="text-xs font-bold text-emerald-400">{p.author}</span>
+    <div ref={cardRef} className="bg-[#0b1120] border border-slate-800/80 rounded-3xl overflow-hidden shadow-2xl">
+      {/* Juu: Jina la mtumiaji, Follow na Futa */}
+      <div className="px-3.5 py-2.5 flex justify-between items-center bg-slate-900/60">
         <div className="flex items-center gap-2">
-          {m.songName && <span className="text-[10px] text-slate-400 truncate max-w-[130px]">🎵 {m.songName}</span>}
-          {p.author === currentUser && (
-            <button onClick={() => handleDelete(p.id)} className="bg-rose-950 hover:bg-rose-800 text-rose-300 px-2 py-0.5 rounded text-[11px] font-bold">
-              🗑️ Futa
+          <div className="w-7 h-7 rounded-full bg-emerald-500/20 border border-emerald-500/50 flex items-center justify-center text-xs font-bold text-emerald-400">
+            {p.author?.replace(/^@/, "")[0]?.toUpperCase()}
+          </div>
+          <span className="text-xs font-bold text-white">{p.author}</span>
+          {p.author !== currentUser && (
+            <button
+              onClick={() => setFollowed(!followed)}
+              className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full transition ${
+                followed
+                  ? "bg-slate-800 text-slate-300 border border-slate-700"
+                  : "bg-rose-500 hover:bg-rose-600 text-white"
+              }`}
+            >
+              {followed ? "Following" : "Follow"}
             </button>
           )}
         </div>
+        {p.author === currentUser && (
+          <button
+            onClick={() => handleDelete(p.id)}
+            className="bg-rose-950/80 hover:bg-rose-800 text-rose-300 px-2.5 py-1 rounded-full text-[10px] font-bold"
+          >
+            🗑️ Futa
+          </button>
+        )}
       </div>
+
+      {/* Kati: Picha + Icons za kisasa kulia */}
       <div className="relative bg-black">
         {renderTpl(m.template)}
-        <img src={p.media_url} alt="" className={`w-full max-h-96 object-cover ${getEff(m.effect)}`} />
+        <img src={p.media_url} alt="" className={`w-full max-h-[430px] object-cover ${getEff(m.effect)}`} />
         {m.songUrl && (
           <>
             <audio ref={audioRef} src={m.songUrl} loop playsInline />
-            <button onClick={onToggleMute} className="absolute top-3 left-3 bg-black/75 text-white w-8 h-8 rounded-full flex items-center justify-center text-sm z-20">
+            <button
+              onClick={onToggleMute}
+              className="absolute top-3 left-3 bg-black/60 backdrop-blur-md border border-white/10 text-white w-8 h-8 rounded-full flex items-center justify-center text-xs z-20"
+            >
               {muted ? "🔇" : "🔊"}
             </button>
           </>
         )}
-        <div className="absolute right-2.5 bottom-3 flex flex-col items-center gap-2.5 bg-black/65 backdrop-blur-sm px-2 py-2.5 rounded-2xl z-10 shadow-lg">
-          <button onClick={() => handleLike(p)} className="flex flex-col items-center">
-            <span className={`text-base ${p.liked ? "text-rose-500" : "text-white"}`}>♥</span>
-            <span className="text-[9px] font-semibold">{p.likes}</span>
+
+        {/* Icons za TikTok kulia */}
+        <div className="absolute right-2.5 bottom-4 flex flex-col items-center gap-3 z-10">
+          <button onClick={() => handleLike(p)} className="flex flex-col items-center gap-0.5">
+            <div className="w-10 h-10 rounded-full bg-black/55 backdrop-blur-md border border-white/10 flex items-center justify-center shadow-lg">
+              <span className={`text-lg ${p.liked ? "text-rose-500" : "text-white"}`}>♥</span>
+            </div>
+            <span className="text-[10px] font-bold drop-shadow">{p.likes}</span>
           </button>
-          <button onClick={() => alert("Comments: 0")} className="flex flex-col items-center">
-            <span className="text-base">💬</span>
-            <span className="text-[9px]">0</span>
+
+          <button onClick={() => setCommentPost(p)} className="flex flex-col items-center gap-0.5">
+            <div className="w-10 h-10 rounded-full bg-black/55 backdrop-blur-md border border-white/10 flex items-center justify-center shadow-lg">
+              <span className="text-base">💬</span>
+            </div>
+            <span className="text-[10px] font-bold drop-shadow">Maoni</span>
           </button>
-          <button onClick={() => alert("Saved!")} className="flex flex-col items-center">
-            <span className="text-base">🔖</span>
-            <span className="text-[8px]">Save</span>
+
+          <button onClick={() => alert("Saved!")} className="flex flex-col items-center gap-0.5">
+            <div className="w-10 h-10 rounded-full bg-black/55 backdrop-blur-md border border-white/10 flex items-center justify-center shadow-lg">
+              <span className="text-base">🔖</span>
+            </div>
+            <span className="text-[9px] font-semibold drop-shadow">Save</span>
           </button>
-          <button onClick={() => setSharePost(p)} className="flex flex-col items-center">
-            <span className="text-base">↪️</span>
-            <span className="text-[8px]">Share</span>
+
+          <button onClick={() => setSharePost(p)} className="flex flex-col items-center gap-0.5">
+            <div className="w-10 h-10 rounded-full bg-black/55 backdrop-blur-md border border-white/10 flex items-center justify-center shadow-lg">
+              <span className="text-base">↪️</span>
+            </div>
+            <span className="text-[9px] font-semibold drop-shadow">Share</span>
           </button>
         </div>
+
+        {/* Maelezo na Wimbo chini */}
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-3.5 pr-16 pointer-events-none">
+          {m.text && <p className="text-xs text-white/95 line-clamp-2 mb-1">{m.text}</p>}
+          <div className="flex items-center gap-1.5 text-[11px] text-emerald-300 font-medium">
+            <span>🎵</span>
+            <span className="truncate">{m.songName || "Original Sound - VibeLink TZ"}</span>
+          </div>
+        </div>
       </div>
-      {m.text && <div className="p-3 text-xs">{m.text}</div>}
     </div>
   );
 }
@@ -103,14 +149,14 @@ export function AutoPlayVideoCard({
   renderTpl,
   handleLike,
   setSharePost,
-  setCommentPost, // <-- ONGEZA HII HAPA
+  setCommentPost,
   currentUser,
   handleDelete,
 }: any) {
-
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [followed, setFollowed] = useState(false);
 
   useEffect(() => {
     const el = wrapRef.current;
@@ -149,40 +195,91 @@ export function AutoPlayVideoCard({
   return (
     <div ref={wrapRef} className="h-full w-full snap-start bg-black relative">
       {renderTpl(m.template)}
-      <video ref={videoRef} src={p.media_url} loop playsInline onClick={onToggleMute} className={`w-full h-full object-contain cursor-pointer ${getEff(m.effect)}`} />
+      <video
+        ref={videoRef}
+        src={p.media_url}
+        loop
+        playsInline
+        onClick={onToggleMute}
+        className={`w-full h-full object-cover cursor-pointer ${getEff(m.effect)}`}
+      />
       {m.songUrl && <audio ref={audioRef} src={m.songUrl} loop playsInline />}
+
+      {/* Juu: Sauti na Futa */}
       <div className="absolute top-3 left-3 right-3 flex justify-between items-center z-20">
-        <button onClick={onToggleMute} className="bg-black/75 text-white w-8 h-8 rounded-full flex items-center justify-center text-sm">
+        <button
+          onClick={onToggleMute}
+          className="bg-black/55 backdrop-blur-md border border-white/10 text-white w-9 h-9 rounded-full flex items-center justify-center text-sm"
+        >
           {muted ? "🔇" : "🔊"}
         </button>
         {p.author === currentUser && (
-          <button onClick={() => handleDelete(p.id)} className="bg-rose-600/90 hover:bg-rose-500 text-white px-2.5 py-1 rounded-full text-[11px] font-bold">
+          <button
+            onClick={() => handleDelete(p.id)}
+            className="bg-rose-600/90 hover:bg-rose-500 text-white px-3 py-1 rounded-full text-[11px] font-bold shadow"
+          >
             🗑️ Futa
           </button>
         )}
       </div>
-      <div className="absolute right-2.5 bottom-16 flex flex-col items-center gap-2.5 bg-black/65 backdrop-blur-sm px-2 py-2.5 rounded-2xl z-10 shadow-lg">
-        <button onClick={() => handleLike(p)} className="flex flex-col items-center">
-          <span className={`text-lg ${p.liked ? "text-rose-500" : "text-white"}`}>♥</span>
-          <span className="text-[9px] font-semibold">{p.likes}</span>
+
+      {/* Kulia: Icons za kisasa kama TikTok */}
+      <div className="absolute right-2.5 bottom-6 flex flex-col items-center gap-3.5 z-20">
+        <button onClick={() => handleLike(p)} className="flex flex-col items-center gap-0.5">
+          <div className="w-11 h-11 rounded-full bg-black/50 backdrop-blur-md border border-white/15 flex items-center justify-center shadow-lg">
+            <span className={`text-xl ${p.liked ? "text-rose-500" : "text-white"}`}>♥</span>
+          </div>
+          <span className="text-[11px] font-bold drop-shadow">{p.likes}</span>
         </button>
-       <button onClick={() => setCommentPost(p)} className="flex flex-col items-center">
-  <span className="text-base">💬</span>
-  <span className="text-[9px]">Comment</span>
-</button>
-        <button onClick={() => alert("Saved!")} className="flex flex-col items-center">
-          <span className="text-lg">🔖</span>
-          <span className="text-[8px]">Save</span>
+
+        <button onClick={() => setCommentPost(p)} className="flex flex-col items-center gap-0.5">
+          <div className="w-11 h-11 rounded-full bg-black/50 backdrop-blur-md border border-white/15 flex items-center justify-center shadow-lg">
+            <span className="text-lg">💬</span>
+          </div>
+          <span className="text-[11px] font-bold drop-shadow">Maoni</span>
         </button>
-        <button onClick={() => setSharePost(p)} className="flex flex-col items-center">
-          <span className="text-lg">↪️</span>
-          <span className="text-[8px]">Share</span>
+
+        <button onClick={() => alert("Saved!")} className="flex flex-col items-center gap-0.5">
+          <div className="w-11 h-11 rounded-full bg-black/50 backdrop-blur-md border border-white/15 flex items-center justify-center shadow-lg">
+            <span className="text-lg">🔖</span>
+          </div>
+          <span className="text-[10px] font-semibold drop-shadow">Save</span>
         </button>
+
+        <button onClick={() => setSharePost(p)} className="flex flex-col items-center gap-0.5">
+          <div className="w-11 h-11 rounded-full bg-black/50 backdrop-blur-md border border-white/15 flex items-center justify-center shadow-lg">
+            <span className="text-lg">↪️</span>
+          </div>
+          <span className="text-[10px] font-semibold drop-shadow">Share</span>
+        </button>
+        {/* Diski ya muziki inayozunguka */}
+        <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-slate-900 via-emerald-900 to-slate-800 border-2 border-white/25 flex items-center justify-center animate-spin mt-1 shadow-lg">
+          <span className="text-xs">🎵</span>
+        </div>
       </div>
-      <div className="absolute bottom-3 left-3 right-14 bg-black/65 p-2.5 rounded-xl text-xs">
-        <p className="font-bold text-emerald-400">{p.author}</p>
-        <p>{m.text}</p>
-        {m.songName && <p className="text-[10px] text-emerald-300 mt-0.5">🎵 {m.songName}</p>}
+
+      {/* Chini kushoto: Jina, Follow, Caption na Wimbo */}
+      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent p-4 pr-16 pointer-events-none z-10">
+        <div className="flex items-center gap-2 mb-1.5 pointer-events-auto">
+          <span className="text-sm font-extrabold text-white drop-shadow">{p.author}</span>
+          {p.author !== currentUser && (
+            <button
+              onClick={() => setFollowed(!followed)}
+              className={`text-[11px] font-bold px-3 py-0.5 rounded-full transition ${
+                followed
+                  ? "bg-white/20 text-white"
+                  : "bg-rose-500 hover:bg-rose-600 text-white shadow"
+              }`}
+            >
+              {followed ? "Following" : "Follow"}
+            </button>
+          )}
+        </div>
+        {m.text && <p className="text-xs text-white/95 line-clamp-2 mb-1.5 drop-shadow">{m.text}</p>}
+        <div className="flex items-center gap-1.5 text-[11px] text-emerald-300 font-semibold">
+          <span>🎵</span>
+          <span className="truncate">{m.songName || "Original Sound - VibeLink TZ"}</span>
+        </div>
       </div>
     </div>
   );
