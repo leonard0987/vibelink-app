@@ -5,6 +5,7 @@ import StudioModal from "./StudioModal";
 import ShareModal from "./ShareModal";
 import AuthScreen from "./AuthScreen";
 import { AutoPlayImageCard, AutoPlayVideoCard, isVideoPost } from "./FeedCards";
+import CommentsModal from "./CommentsModal";
 
 export default function VibeLinkApp() {
   const [lang, setLang] = useState<"sw" | "en">("sw");
