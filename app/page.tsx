@@ -151,7 +151,7 @@ export default function VibeLinkApp() {
                     ✏️ Edit
                     <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) setProfilePic(URL.createObjectURL(f)); }} className="hidden" />
                   </label>
-                  <p className="font-bold text-sm">{currentUser}</p>
+                 <p className="text-xs font-bold text-emerald-400">VibeLink TZ Community</p>
                   {userEmail && <p className="text-[11px] text-emerald-400">🔒 {userEmail}</p>}
                 </div>
                 <textarea
