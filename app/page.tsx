@@ -78,7 +78,9 @@ const [globalMuted, setGlobalMuted] = useState(false);
     );
   }
 
-  const getRoomId = (a: string, b: string) => (b === "community" ? "community" : [a, b].sort().join("__"));
+ const getRoomId = (a: string, b: string) =>
+  b === "community" ? "community" : [a.toLowerCase(), b.toLowerCase()].sort().join("__");
+
   const getEff = (e: string) => e === "bw" ? "grayscale" : e === "vintage" ? "sepia contrast-125" : e === "neon" ? "saturate-200 contrast-125" : e === "warm" ? "sepia-[.35] saturate-150" : "";
   const parseMeta = (raw: string) => { const p = raw.split("|||"); return { text: p[0] || "", effect: p[1] || "none", template: p[2] || "none", songName: p[3] || "", songUrl: p[4] || "" }; };
 
