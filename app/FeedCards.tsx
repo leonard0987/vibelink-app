@@ -164,10 +164,10 @@ export function AutoPlayVideoCard({
           <span className={`text-lg ${p.liked ? "text-rose-500" : "text-white"}`}>♥</span>
           <span className="text-[9px] font-semibold">{p.likes}</span>
         </button>
-        <button onClick={() => alert("Comments: 0")} className="flex flex-col items-center">
-          <span className="text-lg">💬</span>
-          <span className="text-[9px]">0</span>
-        </button>
+       <button onClick={() => setCommentPost(p)} className="flex flex-col items-center">
+  <span className="text-base">💬</span>
+  <span className="text-[9px]">Comment</span>
+</button>
         <button onClick={() => alert("Saved!")} className="flex flex-col items-center">
           <span className="text-lg">🔖</span>
           <span className="text-[8px]">Save</span>
