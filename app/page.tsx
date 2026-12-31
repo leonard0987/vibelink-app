@@ -25,10 +25,10 @@ export default function VibeLinkApp() {
   const [newContactInput, setNewContactInput] = useState("");
   const [activeChat, setActiveChat] = useState<string | null>(null);
   const [msgs, setMsgs] = useState<any[]>([]);
-  const [text, setText] = useState("");
-  const [sharePost, setSharePost] = useState<any | null>(null);
-  const [globalMuted, setGlobalMuted] = useState(false);
-
+ const [text, setText] = useState("");
+const [sharePost, setSharePost] = useState<any | null>(null);
+const [commentPost, setCommentPost] = useState<any | null>(null); // <-- WEKA HAPA
+const [globalMuted, setGlobalMuted] = useState(false);
   useEffect(() => {
     const saved = localStorage.getItem("vibelink_session");
     if (saved) {
