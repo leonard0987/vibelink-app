@@ -265,8 +265,6 @@ const [globalMuted, setGlobalMuted] = useState(false);
           <button onClick={() => { setTab("chats"); setDrawer("none"); }} className={`flex flex-col items-center gap-0.5 ${tab === "chats" && drawer === "none" ? "text-emerald-400 font-bold" : "text-slate-400"}`}><span>💬</span><span>Chats</span></button>
           <button onClick={() => setDrawer(drawer === "profile" ? "none" : "profile")} className={`flex flex-col items-center gap-0.5 ${drawer === "profile" ? "text-emerald-400 font-bold" : "text-slate-400"}`}><span>👤</span><span>Profile</span></button>
         </nav>
-
-        {sharePost && (
                  {sharePost && (
           <ShareModal
             post={sharePost}
