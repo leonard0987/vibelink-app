@@ -25,10 +25,11 @@ export default function VibeLinkApp() {
   const [newContactInput, setNewContactInput] = useState("");
   const [activeChat, setActiveChat] = useState<string | null>(null);
   const [msgs, setMsgs] = useState<any[]>([]);
- const [text, setText] = useState("");
-const [sharePost, setSharePost] = useState<any | null>(null);
-const [commentPost, setCommentPost] = useState<any | null>(null); // <-- WEKA HAPA
-const [globalMuted, setGlobalMuted] = useState(false);
+  const [text, setText] = useState("");
+  const [sharePost, setSharePost] = useState<any | null>(null);
+  const [commentPost, setCommentPost] = useState<any | null>(null);
+  const [globalMuted, setGlobalMuted] = useState(false);
+
   useEffect(() => {
     const saved = localStorage.getItem("vibelink_session");
     if (saved) {
@@ -45,6 +46,12 @@ const [globalMuted, setGlobalMuted] = useState(false);
   }, []);
 
   useEffect(() => {
+    if (typeof window !== "undefined" && "Notification" in window && Notification.permission === "default") {
+      Notification.requestPermission();
+    }
+  }, []);
+
+  useEffect(() => {
     if (!currentUser) return;
     const load = async () => {
       const { data: u } = await supabase.from("vibelink_users").select("username");
@@ -56,13 +63,21 @@ const [globalMuted, setGlobalMuted] = useState(false);
     };
     load();
     const ch = supabase.channel("vl_rt")
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "vibelink_messages" }, (pl) => setMsgs((p) => (p.some((x) => x.id === pl.new.id) ? p : [...p, pl.new])))
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "vibelink_messages" }, (pl) => {
+        setMsgs((p) => (p.some((x) => x.id === pl.new.id) ? p : [...p, pl.new]));
+        if (pl.new.sender?.toLowerCase() !== currentUser.toLowerCase() && "Notification" in window && Notification.permission === "granted") {
+          new Notification(`VibeLink TZ • ${pl.new.sender}`, {
+            body: pl.new.text,
+            icon: "/icon-192x192.png",
+          });
+        }
+      })
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "vibelink_posts" }, (pl) => setPosts((p) => (p.some((x) => x.id === pl.new.id) ? p : [pl.new, ...p])))
       .subscribe();
     return () => { supabase.removeChannel(ch); };
   }, [currentUser]);
 
-  if (!authChecked) return <div className="min-h-screen bg-[#0b1120] text-emerald-400 flex items-center justify-center text-sm font-bold">VibeLink...</div>;
+  if (!authChecked) return <div className="min-h-screen bg-[#0b1120] text-emerald-400 flex items-center justify-center text-sm font-bold">VibeLink TZ...</div>;
 
   if (!currentUser) {
     return (
@@ -77,9 +92,8 @@ const [globalMuted, setGlobalMuted] = useState(false);
       />
     );
   }
-
- const getRoomId = (a: string, b: string) =>
-  b === "community" ? "community" : [a.toLowerCase(), b.toLowerCase()].sort().join("__");
+  const getRoomId = (a: string, b: string) =>
+    b === "community" ? "community" : [a.toLowerCase(), b.toLowerCase()].sort().join("__");
 
   const getEff = (e: string) => e === "bw" ? "grayscale" : e === "vintage" ? "sepia contrast-125" : e === "neon" ? "saturate-200 contrast-125" : e === "warm" ? "sepia-[.35] saturate-150" : "";
   const parseMeta = (raw: string) => { const p = raw.split("|||"); return { text: p[0] || "", effect: p[1] || "none", template: p[2] || "none", songName: p[3] || "", songUrl: p[4] || "" }; };
@@ -113,13 +127,13 @@ const [globalMuted, setGlobalMuted] = useState(false);
   };
 
   const imagePosts = posts.filter((p) => !isVideoPost(p));
-  const roomMessages = msgs.filter((m) => m.room === (activeChat ? getRoomId(currentUser, activeChat) : ""));
+  const roomMessages = msgs.filter((m) => m.room?.toLowerCase() === (activeChat ? getRoomId(currentUser, activeChat) : ""));
 
   return (
     <div className="min-h-screen bg-[#0b1120] text-white flex justify-center">
       <div className="w-full max-w-md bg-[#0f172a] border-x border-slate-800 flex flex-col h-screen relative overflow-hidden">
         <header className="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
-         <h1 className="text-xl font-extrabold text-emerald-400">VibeLink TZ</h1>
+          <h1 className="text-xl font-extrabold text-emerald-400">VibeLink TZ</h1>
           <div className="flex items-center gap-2">
             <span className="bg-emerald-500 text-slate-950 font-bold text-xs px-3 py-1 rounded-full capitalize">{tab}</span>
             <button onClick={() => setDrawer(drawer === "profile" ? "none" : "profile")} className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-xs">⚙️</button>
@@ -154,7 +168,7 @@ const [globalMuted, setGlobalMuted] = useState(false);
                     ✏️ Edit
                     <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) setProfilePic(URL.createObjectURL(f)); }} className="hidden" />
                   </label>
-                 <p className="text-xs font-bold text-emerald-400">VibeLink TZ Community</p>
+                  <p className="font-bold text-sm">{currentUser}</p>
                   {userEmail && <p className="text-[11px] text-emerald-400">🔒 {userEmail}</p>}
                 </div>
                 <textarea
@@ -191,23 +205,23 @@ const [globalMuted, setGlobalMuted] = useState(false);
                   <p className="text-xs text-slate-400 text-center py-16">Bonyeza + kupakia picha au tangazo.</p>
                 ) : (
                   imagePosts.map((p) => (
-                    <AutoPlayImageCard key={p.id} p={p} m={parseMeta(p.caption)} muted={globalMuted} onToggleMute={() => setGlobalMuted((x) => !x)} getEff={getEff} renderTpl={renderTpl} handleLike={handleLike} setSharePost={setSharePost} currentUser={currentUser} handleDelete={handleDelete} />
+                    <AutoPlayImageCard key={p.id} p={p} m={parseMeta(p.caption)} muted={globalMuted} onToggleMute={() => setGlobalMuted((x) => !x)} getEff={getEff} renderTpl={renderTpl} handleLike={handleLike} setSharePost={setSharePost} setCommentPost={setCommentPost} currentUser={currentUser} handleDelete={handleDelete} />
                   ))
                 )}
               </div>
             )}
 
             {tab === "vibe" && (
-              <div className="h-full overflow-y-auto snap-y snap-mandatory">
+              <div className="h-full overflow-y-auto snap-y snap-mandatory scroll-smooth">
                 {posts.length === 0 ? (
                   <div className="h-full flex items-center justify-center text-xs text-slate-400">Bonyeza + kupakia video au tangazo.</div>
                 ) : (
                   posts.map((p) =>
                     isVideoPost(p) ? (
-                      <AutoPlayVideoCard key={p.id} p={p} m={parseMeta(p.caption)} muted={globalMuted} onToggleMute={() => setGlobalMuted((x) => !x)} getEff={getEff} renderTpl={renderTpl} handleLike={handleLike} setSharePost={setSharePost} currentUser={currentUser} handleDelete={handleDelete} />
+                      <AutoPlayVideoCard key={p.id} p={p} m={parseMeta(p.caption)} muted={globalMuted} onToggleMute={() => setGlobalMuted((x) => !x)} getEff={getEff} renderTpl={renderTpl} handleLike={handleLike} setSharePost={setSharePost} setCommentPost={setCommentPost} currentUser={currentUser} handleDelete={handleDelete} />
                     ) : (
                       <div key={p.id} className="h-full w-full snap-start bg-black flex flex-col justify-center p-2">
-                        <AutoPlayImageCard p={p} m={parseMeta(p.caption)} muted={globalMuted} onToggleMute={() => setGlobalMuted((x) => !x)} getEff={getEff} renderTpl={renderTpl} handleLike={handleLike} setSharePost={setSharePost} currentUser={currentUser} handleDelete={handleDelete} />
+                        <AutoPlayImageCard p={p} m={parseMeta(p.caption)} muted={globalMuted} onToggleMute={() => setGlobalMuted((x) => !x)} getEff={getEff} renderTpl={renderTpl} handleLike={handleLike} setSharePost={setSharePost} setCommentPost={setCommentPost} currentUser={currentUser} handleDelete={handleDelete} />
                       </div>
                     )
                   )
@@ -225,7 +239,9 @@ const [globalMuted, setGlobalMuted] = useState(false);
                     </form>
                     <button onClick={() => setActiveChat("community")} className="w-full p-3 bg-slate-900 border border-slate-800 rounded-xl flex items-center gap-3 text-left">
                       <span className="text-lg">🌐</span>
-                      <div><p className="text-xs font-bold text-emerald-400">VibeLink Community</p><p className="text-[10px] text-slate-400">Chati na wote</p></div>
+                    <button onClick={() => setActiveChat("community")} className="w-full p-3 bg-slate-900 border border-slate-800 rounded-xl flex items-center gap-3 text-left">
+                      <span className="text-lg">🌐</span>
+                      <div><p className="text-xs font-bold text-emerald-400">VibeLink TZ Community</p><p className="text-[10px] text-slate-400">Chati na wote</p></div>
                     </button>
                     {registeredUsers.map((u, i) => (
                       <button key={i} onClick={() => setActiveChat(u)} className="w-full p-3 bg-slate-900/60 border border-slate-800 rounded-xl flex items-center gap-3 text-left">
@@ -242,7 +258,7 @@ const [globalMuted, setGlobalMuted] = useState(false);
                     </div>
                     <div className="flex-1 overflow-y-auto p-3 space-y-2">
                       {roomMessages.map((m) => (
-                        <div key={m.id} className={`${m.sender === currentUser ? "bg-emerald-600 ml-auto" : "bg-slate-800 mr-auto"} px-3 py-2 rounded-2xl max-w-[85%]`}>
+                        <div key={m.id} className={`${m.sender?.toLowerCase() === currentUser.toLowerCase() ? "bg-emerald-600 ml-auto" : "bg-slate-800 mr-auto"} px-3 py-2 rounded-2xl max-w-[85%]`}>
                           <p className="text-[10px] text-emerald-200">{m.sender}</p>
                           <p className="text-xs">{m.text}</p>
                           <p className="text-[9px] text-right text-slate-300 mt-0.5">{m.time}</p>
@@ -260,14 +276,15 @@ const [globalMuted, setGlobalMuted] = useState(false);
           </main>
         </div>
 
-        <nav className="border-t border-slate-800 bg-[#0b1120] py-2 flex items-center justify-around text-xs shrink-0">
+        <nav className="border-t border-slate-800 bg-[#0b1120] py-2 flex items-center justify-around text-xs shrink-0 z-40 relative">
           <button onClick={() => { setTab("home"); setDrawer("none"); }} className={`flex flex-col items-center gap-0.5 ${tab === "home" && drawer === "none" ? "text-emerald-400 font-bold" : "text-slate-400"}`}><span>🏠</span><span>Home</span></button>
           <button onClick={() => { setTab("vibe"); setDrawer("none"); }} className={`flex flex-col items-center gap-0.5 ${tab === "vibe" && drawer === "none" ? "text-emerald-400 font-bold" : "text-slate-400"}`}><span>🎬</span><span>Vibe</span></button>
           <button onClick={() => setDrawer("create")} className="w-10 h-8 rounded-xl bg-emerald-500 text-slate-950 font-black text-xl flex items-center justify-center shadow-md">+</button>
           <button onClick={() => { setTab("chats"); setDrawer("none"); }} className={`flex flex-col items-center gap-0.5 ${tab === "chats" && drawer === "none" ? "text-emerald-400 font-bold" : "text-slate-400"}`}><span>💬</span><span>Chats</span></button>
           <button onClick={() => setDrawer(drawer === "profile" ? "none" : "profile")} className={`flex flex-col items-center gap-0.5 ${drawer === "profile" ? "text-emerald-400 font-bold" : "text-slate-400"}`}><span>👤</span><span>Profile</span></button>
         </nav>
-                {sharePost && (
+
+        {sharePost && (
           <ShareModal
             {...({
               post: sharePost,
@@ -281,7 +298,6 @@ const [globalMuted, setGlobalMuted] = useState(false);
           />
         )}
 
-        {/* <-- WEKA HAPA CHINI YA SHAREMODAL --> */}
         {commentPost && (
           <CommentsModal
             post={commentPost}
@@ -293,4 +309,3 @@ const [globalMuted, setGlobalMuted] = useState(false);
     </div>
   );
 }
-
