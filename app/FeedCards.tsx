@@ -103,9 +103,11 @@ export function AutoPlayVideoCard({
   renderTpl,
   handleLike,
   setSharePost,
+  setCommentPost, // <-- ONGEZA HII HAPA
   currentUser,
   handleDelete,
 }: any) {
+
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
