@@ -237,19 +237,24 @@ export default function VibeLinkApp() {
                       <input type="text" value={newContactInput} onChange={(e) => setNewContactInput(e.target.value)} placeholder="Andika jina au namba..." className="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs" />
                       <button type="submit" className="bg-slate-800 text-emerald-400 font-bold px-3 py-2 rounded-xl text-xs">+ Ongeza</button>
                     </form>
-                    <button onClick={() => setActiveChat("community")} className="w-full p-3 bg-slate-900 border border-slate-800 rounded-xl flex items-center gap-3 text-left">
+                                       <button onClick={() => setActiveChat("community")} className="w-full p-3 bg-slate-900 border border-slate-800 rounded-xl flex items-center gap-3 text-left">
                       <span className="text-lg">🌐</span>
-                    <button onClick={() => setActiveChat("community")} className="w-full p-3 bg-slate-900 border border-slate-800 rounded-xl flex items-center gap-3 text-left">
-                      <span className="text-lg">🌐</span>
-                      <div><p className="text-xs font-bold text-emerald-400">VibeLink TZ Community</p><p className="text-[10px] text-slate-400">Chati na wote</p></div>
+                      <div>
+                        <p className="text-xs font-bold text-emerald-400">VibeLink TZ Community</p>
+                        <p className="text-[10px] text-slate-400">Chati na wote</p>
+                      </div>
                     </button>
                     {registeredUsers.map((u, i) => (
                       <button key={i} onClick={() => setActiveChat(u)} className="w-full p-3 bg-slate-900/60 border border-slate-800 rounded-xl flex items-center gap-3 text-left">
                         <span className="w-8 h-8 rounded-full bg-purple-600/30 flex items-center justify-center font-bold text-xs">{u.replace(/^@/, "")[0]?.toUpperCase()}</span>
-                        <div><p className="text-xs font-bold">{u}</p><p className="text-[10px] text-emerald-400">● Online</p></div>
+                        <div>
+                          <p className="text-xs font-bold">{u}</p>
+                          <p className="text-[10px] text-emerald-400">● Online</p>
+                        </div>
                       </button>
                     ))}
                   </div>
+
                 ) : (
                   <div className="h-full flex flex-col justify-between">
                     <div className="px-3 py-2 border-b border-slate-800 flex items-center gap-2 bg-slate-900">
