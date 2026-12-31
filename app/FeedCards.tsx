@@ -57,7 +57,8 @@ export function AutoPlayImageCard({
             {p.author?.replace(/^@/, "")[0]?.toUpperCase()}
           </div>
           <span className="text-xs font-bold text-white">{p.author}</span>
-          {p.author !== currentUser && (
+          {p.author?.toLowerCase() !== currentUser?.toLowerCase() && (
+
             <button
               onClick={() => setFollowed(!followed)}
               className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full transition ${
@@ -70,7 +71,8 @@ export function AutoPlayImageCard({
             </button>
           )}
         </div>
-        {p.author === currentUser && (
+       {p.author?.toLowerCase() === currentUser?.toLowerCase() && (
+
           <button
             onClick={() => handleDelete(p.id)}
             className="bg-rose-950/80 hover:bg-rose-800 text-rose-300 px-2.5 py-1 rounded-full text-[10px] font-bold"
@@ -213,7 +215,8 @@ export function AutoPlayVideoCard({
         >
           {muted ? "🔇" : "🔊"}
         </button>
-        {p.author === currentUser && (
+       {p.author?.toLowerCase() === currentUser?.toLowerCase() && (
+
           <button
             onClick={() => handleDelete(p.id)}
             className="bg-rose-600/90 hover:bg-rose-500 text-white px-3 py-1 rounded-full text-[11px] font-bold shadow"
@@ -262,7 +265,8 @@ export function AutoPlayVideoCard({
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent p-4 pr-16 pointer-events-none z-10">
         <div className="flex items-center gap-2 mb-1.5 pointer-events-auto">
           <span className="text-sm font-extrabold text-white drop-shadow">{p.author}</span>
-          {p.author !== currentUser && (
+         {p.author?.toLowerCase() !== currentUser?.toLowerCase() && (
+
             <button
               onClick={() => setFollowed(!followed)}
               className={`text-[11px] font-bold px-3 py-0.5 rounded-full transition ${
