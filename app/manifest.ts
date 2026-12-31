@@ -3,8 +3,9 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "VibeLink",
-    short_name: "VibeLink",
+       name: "VibeLink TZ",
+    short_name: "VibeLink TZ",
+
     description: "VibeLink Social, Video & Chat App",
     start_url: "/",
     display: "standalone",
