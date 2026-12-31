@@ -4,9 +4,9 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export const metadata: Metadata = {
-  title: "VibeLink",
-  description: "VibeLink Social App",
- 
+  title: "VibeLink TZ",
+  description: "VibeLink TZ Social, Video & Chat App",
+}; 
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
