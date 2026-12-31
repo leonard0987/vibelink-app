@@ -116,7 +116,7 @@ export default function VibeLinkApp() {
     <div className="min-h-screen bg-[#0b1120] text-white flex justify-center">
       <div className="w-full max-w-md bg-[#0f172a] border-x border-slate-800 flex flex-col h-screen relative overflow-hidden">
         <header className="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
-          <h1 className="text-xl font-extrabold text-emerald-400">VibeLink</h1>
+         <h1 className="text-xl font-extrabold text-emerald-400">VibeLink TZ</h1>
           <div className="flex items-center gap-2">
             <span className="bg-emerald-500 text-slate-950 font-bold text-xs px-3 py-1 rounded-full capitalize">{tab}</span>
             <button onClick={() => setDrawer(drawer === "profile" ? "none" : "profile")} className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-xs">⚙️</button>
