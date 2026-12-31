@@ -58,7 +58,8 @@ export default function AuthScreen({ lang, setLang, onLoginSuccess }: any) {
         <div className="text-center space-y-1">
           <h1 className="text-2xl font-extrabold text-emerald-400">VibeLink TZ</h1>
           <p className="text-xs text-slate-400">{authMode === "login" ? "Ingia kwenye akaunti yako" : "Fungua akaunti mpya"}</p>
-          <p className="text-[10px] text-emerald-400/80"> </p> (Email Verification)</p>
+         <p className="text-[10px] text-emerald-400/80">🔒 Protected Account (Email Verification)</p>
+
         </div>
         <form onSubmit={handleAuth} className="space-y-3 text-xs">
           <input type="text" value={usernameInput} onChange={(e) => setUsernameInput(e.target.value)} placeholder="Username" className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5" required />
