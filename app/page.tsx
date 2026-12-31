@@ -267,9 +267,28 @@ const [globalMuted, setGlobalMuted] = useState(false);
         </nav>
 
         {sharePost && (
-          <ShareModal post={sharePost} onClose={() => setSharePost(null)} onSendToChat={(targetUser: string) => { setSharePost(null); setTab("chats"); setActiveChat(targetUser); }} />
+                 {sharePost && (
+          <ShareModal
+            post={sharePost}
+            onClose={() => setSharePost(null)}
+            onSendToChat={(targetUser: string) => {
+              setSharePost(null);
+              setTab("chats");
+              setActiveChat(targetUser);
+            }}
+          />
+        )}
+
+        {/* <-- WEKA HAPA CHINI YA SHAREMODAL --> */}
+        {commentPost && (
+          <CommentsModal
+            post={commentPost}
+            currentUser={currentUser}
+            onClose={() => setCommentPost(null)}
+          />
         )}
       </div>
     </div>
   );
 }
+
