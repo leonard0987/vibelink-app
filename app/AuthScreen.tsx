@@ -38,11 +38,11 @@ export default function AuthScreen({ lang, setLang, onLoginSuccess }: any) {
       const { data: row } = await supabase.from("vibelink_users").select("*").eq("username", formatted).eq("password", passwordInput).single();
       if (!row) { setAuthError("Username au password si sahihi."); setLoadingAuth(false); return; }
       if (row.email && row.email !== cleanEmail) { setAuthError("Email haiendani na akaunti hii."); setLoadingAuth(false); return; }
-      if (!row.email) await supabase.from("vibelink_users").update({ email: cleanEmail }).eq("username", formatted);
+      if (!row.email) await supabase.from("vibelink TZ_users").update({ email: cleanEmail }).eq("username", formatted);
       loadedBio = row.bio || "";
     }
 
-    localStorage.setItem("vibelink_session", JSON.stringify({ username: formatted, email: cleanEmail, bio: loadedBio }));
+    localStorage.setItem("vibelinkTZ_session", JSON.stringify({ username: formatted, email: cleanEmail, bio: loadedBio }));
     setLoadingAuth(false);
     onLoginSuccess(formatted, cleanEmail, loadedBio);
   };
@@ -56,9 +56,9 @@ export default function AuthScreen({ lang, setLang, onLoginSuccess }: any) {
           </button>
         </div>
         <div className="text-center space-y-1">
-          <h1 className="text-2xl font-extrabold text-emerald-400">VibeLink</h1>
+          <h1 className="text-2xl font-extrabold text-emerald-400">VibeLink TZ</h1>
           <p className="text-xs text-slate-400">{authMode === "login" ? "Ingia kwenye akaunti yako" : "Fungua akaunti mpya"}</p>
-          <p className="text-[10px] text-emerald-400/80">🔒 Protected Account (Email Verification)</p>
+          <p className="text-[10px] text-emerald-400/80"> </p> (Email Verification)</p>
         </div>
         <form onSubmit={handleAuth} className="space-y-3 text-xs">
           <input type="text" value={usernameInput} onChange={(e) => setUsernameInput(e.target.value)} placeholder="Username" className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5" required />
